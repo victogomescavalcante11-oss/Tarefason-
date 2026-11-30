@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>TarefasOn — Microtarefas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#080d1b;--bg2:#0c1426;--panel:#111d33;--panel2:#16243e;--line:rgba(185,205,255,.12);
+ --text:#f4f7ff;--muted:#9aa9c3;--muted2:#71819f;--blue:#7894ff;--cyan:#52d2df;
+ --mint:#72e0bd;--gold:#f2cb7a;--red:#ff788b;--shadow:0 20px 55px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,button,a,input,textarea,select{touch-action:manipulation}
+button,.quick,.nav button,.icon-btn,.logout,.auth-switch button{ -webkit-appearance:none;appearance:none; -webkit-tap-highlight-color:transparent; outline:none; transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,color .2s,box-shadow .2s,filter .2s }
+button:focus:not(:focus-visible){outline:none;box-shadow:none}
+button:active,.quick:active,.nav button:active,.icon-btn:active{transform:scale(.965);filter:brightness(1.08)}
+input,textarea,select{ -webkit-tap-highlight-color:transparent }
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font-family:"DM Sans",sans-serif;background:radial-gradient(900px 480px at 85% -10%,rgba(62,104,190,.20),transparent 65%),radial-gradient(650px 420px at -10% 35%,rgba(39,176,187,.08),transparent 65%),var(--bg)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hidden{display:none!important}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{width:min(100% - 36px,1080px);margin:0 auto}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.auth-card{width:min(100%,460px);position:relative;overflow:hidden;padding:30px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,rgba(24,39,67,.97),rgba(13,23,42,.98));box-shadow:var(--shadow)}
+.auth-card:before{content:"";position:absolute;width:240px;height:240px;right:-120px;top:-130px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));filter:blur(80px);opacity:.22;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;font:800 23px Manrope;letter-spacing:-.8px}
+.brand-mark{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#071326;background:linear-gradient(135deg,#8ba0ff,#53d6df);box-shadow:0 8px 22px #4d9bdb35}
+.brand-mark svg{width:25px;height:25px}
+.kicker{margin:27px 0 8px;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.auth-card h1{font:800 29px/1.18 Manrope;margin:0 0 9px;letter-spacing:-.8px}
+.sub{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 22px}
+.field{margin:14px 0}
+.field label{display:block;margin:0 0 7px;color:#dbe4f6;font-size:12px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:13px;background:#0a1427;color:var(--text);padding:13px 14px;outline:none;transition:border .18s,box-shadow .18s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#7e9aff;box-shadow:0 0 0 4px #7e9aff18}
+.field textarea{min-height:115px;resize:vertical}
+.btn{border:0;border-radius:13px;padding:13px 17px;font-weight:800;transition:transform .16s,filter .16s,box-shadow .16s}
+.btn:active{transform:scale(.985)}
+.btn-primary{color:#071326;background:linear-gradient(105deg,#8298ff,#53d3df);box-shadow:0 9px 24px #5b9de833}
+.btn-primary:hover{filter:brightness(1.06);box-shadow:0 12px 28px #5b9de844}
+.btn-soft{color:#e7eeff;background:#263a60;border:1px solid #ffffff10}
+.btn-quiet{color:#b8c6df;background:transparent;border:1px solid var(--line)}
+.btn-block{width:100%}
+.auth-switch{text-align:center;margin:18px 0 0;color:var(--muted);font-size:12px}
+.auth-switch button{border:0;background:none;color:#aebfff;font-weight:800}
+.legal{font-size:10px;line-height:1.6;color:var(--muted2);margin:17px 0 0}
+.app{padding:22px 0 112px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:43px;height:43px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,#172744,#111c32);color:#dce7ff;display:grid;place-items:center;position:relative}
+.icon-btn .dot{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #ff788b22}
+.user{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+.avatar{width:42px;height:42px;border-radius:15px;background:linear-gradient(140deg,#38568f,#243b69);display:grid;place-items:center;color:#edf3ff;font:800 14px Manrope}
+.logout{border:0;background:transparent;color:#aab7cc;font-size:12px;padding:8px}
+.page{display:none;animation:appear .22s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;padding:30px;border:1px solid #9cc9ff28;border-radius:27px;background:linear-gradient(115deg,#243e78 0%,#1b5a70 100%);box-shadow:0 20px 45px #07101f66}
+.hero:after{content:"";position:absolute;right:-36px;top:-70px;width:250px;height:250px;border:1px solid #ffffff17;border-radius:50%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+.hero-label{display:inline-flex;align-items:center;gap:8px;color:#d7f8f8;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.hero h1{position:relative;z-index:1;max-width:620px;margin:14px 0 10px;font:800 clamp(27px,4vw,39px)/1.16 Manrope;letter-spacing:-1px}
+.hero p{position:relative;z-index:1;max-width:600px;color:#d7e8f8;font-size:14px;line-height:1.65;margin:0}
+.hero .hero-orb{position:absolute;right:45px;top:48px;color:#c9f7f6;opacity:.16}
+.hero .hero-orb svg{width:120px;height:120px;stroke-width:.8}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 13px}
+.section-head h2{font:800 19px Manrope;letter-spacing:-.4px;margin:0}
+.section-head span{color:var(--muted);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0 25px}
+.stat{padding:17px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#172743,#111d33)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}
+.stat-icon{width:29px;height:29px;border-radius:10px;background:#8298ff18;color:#a8baff;display:grid;place-items:center}
+.stat-icon svg{width:16px;height:16px}
+.stat strong{display:block;margin-top:8px;font:800 25px Manrope;letter-spacing:-.6px}
+.stat small{color:var(--muted2);font-size:10px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#172743,#111d33);color:var(--text);text-align:left;transition:transform .18s,border-color .18s}
+.quick:hover{transform:translateY(-2px);border-color:#8298ff55}
+.quick-ico{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;color:#b9c8ff;background:linear-gradient(145deg,#8298ff26,#53d3df15)}
+.quick b{display:block;font:800 13px Manrope}
+.quick small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.panel{padding:21px;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#172743,#111c32);box-shadow:0 10px 30px #00000012}
+.panel h3{font:800 16px Manrope;margin:0 0 8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.65}
+.feature{position:relative;overflow:hidden;padding:25px;border:1px solid #8298ff55;border-radius:24px;background:linear-gradient(120deg,#203e76,#1b5669)}
+.feature.closed{border-color:#ff788b66;background:linear-gradient(120deg,#452a43,#35263b)}
+.feature:after{content:"";position:absolute;right:-55px;bottom:-120px;width:240px;height:240px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 24px #ffffff06,0 0 0 50px #ffffff04;pointer-events:none}
+.feature-kicker{color:#d6e4ff;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.feature h3{font:800 23px Manrope;margin:12px 0 8px;letter-spacing:-.5px}
+.feature p{max-width:650px;color:#d6e2f3;font-size:13px;line-height:1.65;margin:0 0 17px}
+.feature-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.points-reward{color:var(--mint);font:800 19px Manrope}
+.feature .btn{min-width:145px}
+.feature.closed .btn{background:#653e50;color:#ffdce2;box-shadow:none}
+.schedule{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.time-chip{padding:7px 11px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff12;color:#e6edff;font-size:10px;font-weight:700}
+.time-chip.off{border-color:#ff9baa2b;background:#ff788b17;color:#ffb1bc}
+.notice{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid #eacb7840;border-radius:14px;background:#3b321f;color:#f0d99e;font-size:11px;line-height:1.6}
+.notice svg{width:17px;height:17px;margin-top:1px}
+.task-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.task-card{padding:19px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#172743,#111c32)}
+.task-card .unavailable{color:var(--gold);font:800 12px Manrope}
+.task-card h3{font:800 15px Manrope;margin:10px 0 6px}
+.task-card p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}
+.task-card button{margin-top:15px}
+.request-box{margin-top:14px;padding:14px 15px;border:1px solid rgba(120,148,255,.22);border-radius:16px;background:linear-gradient(145deg,#152641 0%,#101b30 78%);box-shadow:0 10px 24px rgba(0,0,0,.16);overflow:hidden}
+.request-box .request-head{display:flex;justify-content:flex-start;align-items:center;gap:10px;margin:0 0 9px}
+.request-box .request-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#8298ff2c,#53d3df20);border:1px solid #8cb8ff2b;color:#8fe6f0;font-size:18px}
+.request-box .request-title{font:800 15px Manrope;margin:0 0 3px}
+.request-box .request-subtitle{margin:0;color:var(--muted);font-size:11.5px;line-height:1.4}
+.request-box .request-wait{padding:10px 12px;border-radius:11px;background:#0b172b;border:1px solid #8298ff25;color:#dce8ff;font-size:12px;font-weight:600;line-height:1.45}
+.request-box .request-label{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#a9bbda;margin:11px 0 6px}
+.request-box textarea{width:100%;min-height:92px;resize:vertical;padding:11px;border-radius:11px;border:1px solid #8298ff30;background:#091426;color:#f4f7ff;line-height:1.5;font-size:12px}
+.request-box .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.request-box .request-actions .btn{padding:9px 12px;font-size:12px}
+.request-box .request-result{padding:10px 12px;border-radius:11px;background:#0a172b;border:1px solid #ffffff10;color:#dce8ff;font-size:12px;line-height:1.45}
+.request-box .request-pill{padding:5px 9px;font-size:10px}
+.request-box .note{font-size:11px;line-height:1.4;margin:9px 0 0!important}
+@media(max-width:560px){.request-box{padding:12px}.request-box .request-head{gap:9px}.request-box .request-icon{width:34px;height:34px;flex-basis:34px}.request-box .request-title{font-size:14px}.request-box .request-actions .btn{width:auto}}
+.request-box .request-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:#8298ff20;color:#c6d4ff;font-size:12px;font-weight:800}
+.request-box .request-pill.approved{background:#1b604c55;color:#8ce8c7}.request-box .request-pill.rejected{background:#71364a55;color:#ffb8c4}.request-box .request-pill.analysis{background:#765c2755;color:#f5d58d}
+@media(max-width:560px){.request-box{padding:18px}.request-box .request-title{font-size:17px}.request-box .request-actions .btn{width:100%}}
+.request-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:#ffffff10;color:#c6d4ed;font-size:10px;font-weight:800}
+.pill.wait{background:#f2cb7a19;color:var(--gold)}.pill.ok{background:#72e0bd19;color:var(--mint)}.pill.no{background:#ff788b19;color:#ff9eaa}
+.codebox{padding:13px;border:1px solid #ffffff18;border-radius:13px;background:#0b1528;word-break:break-word;color:#dce7ff;font-size:13px}
+.invite-hero{position:relative;overflow:hidden;padding:29px;border-radius:25px;background:linear-gradient(115deg,#29467f,#1a6876);border:1px solid #a9d7ff2c}
+.invite-hero h1{max-width:540px;font:800 clamp(26px,4vw,36px)/1.2 Manrope;letter-spacing:-.8px;margin:0 0 10px}
+.invite-hero p{max-width:560px;color:#dcecf7;font-size:13px;line-height:1.65;margin:0}
+.invite-link{display:flex;gap:9px;margin-top:19px;position:relative;z-index:1}
+.invite-link input{min-width:0;flex:1;border:1px solid #ffffff24;border-radius:12px;background:#0b1930;color:#edf3ff;padding:12px 13px;font-size:12px}
+.invite-link button{border:0;border-radius:12px;background:#f2f6ff;color:#1b3159;padding:0 17px;font-weight:800}
+.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:14px 0}
+.reward-card{padding:19px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#172743,#111c32)}
+.reward-card strong{display:block;color:var(--mint);font:800 25px Manrope}
+.reward-card span{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+.summary-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.summary-row:last-child{border:0}
+.convert-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px;border:1px solid #72e0bd36;border-radius:18px;background:linear-gradient(120deg,#153b3c,#172b3b);margin-bottom:14px}
+.convert-card strong{display:block;font:800 20px Manrope;color:var(--mint)}
+.convert-card small{display:block;color:#b5d2d2;font-size:11px;margin-top:4px}
+.convert-card .btn{white-space:nowrap}
+.balance-card{padding:23px;border:1px solid #8298ff42;border-radius:22px;background:linear-gradient(120deg,#213d72,#174b61);margin-bottom:14px}
+.balance-label{color:#d2e4fa;font-size:12px}
+.balance-number{font:800 37px Manrope;letter-spacing:-1px;margin:6px 0}
+.balance-card p{margin:0;color:#d0e0f0;font-size:11px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.history-row:last-child{border:0}
+.status{font-weight:800;color:var(--gold)}.status.approved{color:var(--mint)}.status.rejected{color:var(--red)}
+.support-layout{display:block;max-width:760px;margin:0 auto}
+.support-layout>.panel{padding:clamp(20px,4vw,30px);border-radius:25px;background:linear-gradient(145deg,#182944,#101b30);border:1px solid #8daeff24;box-shadow:0 18px 45px #0003}
+.support-layout>.panel h3{font:800 21px Manrope;letter-spacing:-.45px;margin-bottom:7px}
+.support-layout>.panel>.muted{margin:0 0 22px}
+.support-layout .field{margin:17px 0}
+.support-layout .field input,.support-layout .field textarea{padding:15px 16px;border-radius:15px;background:#0a1427;border-color:#8daeff22;font-size:14px}
+.support-layout .field textarea{min-height:155px}
+.support-layout .btn{min-height:50px;border-radius:15px;font:800 14px Manrope}
+.support-aside{padding:24px;border-radius:22px;background:linear-gradient(145deg,#234478,#185567);border:1px solid #a9d7ff25}
+.support-aside .support-symbol{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#ffffff16;color:#dffbff;margin-bottom:17px}
+.support-aside h2{font:800 22px Manrope;margin:0 0 9px}
+.support-aside p{color:#d3e5f4;font-size:12px;line-height:1.65}
+.support-aside .support-note{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff20;color:#d9e8f5;font-size:11px;line-height:1.6}
+.notification-list{display:grid;gap:10px}
+.notification{padding:15px;border:1px solid var(--line);border-radius:15px;background:#172743}
+.notification b{font:800 13px Manrope}
+.notification p{margin:6px 0;color:var(--muted);font-size:12px;line-height:1.5}
+.notification small{color:var(--muted2);font-size:10px}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(9,16,31,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav button{min-width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 13px;border:0;border-radius:14px;background:transparent;color:#8798b6;font-size:10px;font-weight:700;transition:background .18s,color .18s}
+.nav button.active{background:#293f6d;color:#f0f5ff;box-shadow:inset 0 0 0 1px #9db7ff1a}
+.nav svg{width:20px;height:20px}
+.toast{position:fixed;z-index:30;top:14px;left:50%;transform:translate(-50%,-15px);opacity:0;pointer-events:none;max-width:calc(100% - 28px);padding:12px 16px;border:1px solid #ffffff1b;border-radius:13px;background:#1c2d4c;color:#edf4ff;font-size:12px;box-shadow:var(--shadow);transition:.22s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:18px;background:#030712bd;backdrop-filter:blur(8px)}
+.modal{width:min(100%,420px);padding:23px;border:1px solid var(--line);border-radius:22px;background:#14213a;box-shadow:var(--shadow)}
+.modal h3{font:800 19px Manrope;margin:0 0 8px}
+.modal p{color:var(--muted);font-size:12px;line-height:1.6}
+.modal-actions{display:flex;gap:9px;margin-top:17px}
+.modal-actions .btn{flex:1}
+.footnote{margin-top:15px;color:var(--muted2);font-size:10px;line-height:1.6}
+@media(max-width:700px){
+ .shell{width:min(100% - 28px,560px)}.app{padding-top:17px}.brand{font-size:21px}.brand-mark{width:43px;height:43px}
+ .user .hello{display:none}.topbar{margin-bottom:22px}
+ .hero{padding:24px 21px}.hero .hero-orb{right:10px;top:55px}.hero .hero-orb svg{width:85px;height:85px}
+ .stats{gap:8px}.stat{padding:13px 11px;border-radius:16px}.stat strong{font-size:20px}.stat-top{font-size:10px}.stat-icon{width:25px;height:25px}
+ .quick-grid{grid-template-columns:1fr}.quick{padding:14px}.quick-ico{width:39px;height:39px}
+ .feature{padding:21px}.feature h3{font-size:21px}.task-grid{grid-template-columns:1fr}
+ .support-layout{grid-template-columns:1fr}.support-aside{padding:20px}
+ .invite-hero{padding:23px 20px}.reward-grid{gap:9px}.reward-card{padding:15px}.reward-card strong{font-size:22px}
+ .nav{gap:1px;padding-left:6px;padding-right:6px}.nav button{min-width:0;flex:1;padding:8px 5px;font-size:9px}
+ .nav svg{width:19px;height:19px}.panel{padding:18px}
+}
+@media(max-width:380px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.two{grid-template-columns:1fr}.convert-card{align-items:flex-start;flex-direction:column}.convert-card .btn{width:100%}.user{gap:6px}.logout{padding:6px}}
+
+/* Cartão da tarefa: compacto e com campos independentes */
+.request-box{padding:14px!important;border-radius:16px!important}
+.request-box .request-head{align-items:center!important;margin-bottom:12px!important}
+.request-box .request-title{font-size:15px!important;line-height:1.25}
+.request-box .request-subtitle{font-size:11.5px!important}
+.request-box .request-label{margin:12px 0 6px!important}
+.request-box .request-code{display:flex;gap:8px;align-items:stretch}
+.request-box .request-code textarea{min-height:66px!important;max-height:90px;resize:none;flex:1;overflow-wrap:anywhere}
+.request-box .request-copy{align-self:stretch;min-width:82px;padding:8px 10px!important;font-size:11px!important}
+.request-box .request-instruction{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a172b;border:1px solid #8298ff25;border-radius:11px;padding:11px 12px;color:#e3ebfb;font-size:12px;line-height:1.5;min-height:48px}
+.request-box .request-actions{display:flex!important;flex-direction:row!important;gap:8px!important}
+.request-box .request-actions .btn{width:auto!important;flex:1;padding:10px 12px!important;font-size:12px!important}
+.request-box .request-demo-note{font-size:10.5px;color:#9eabc2;line-height:1.4;margin:10px 0 0}
+@media(max-width:420px){.request-box .request-code{flex-direction:column}.request-box .request-copy{width:100%;min-height:38px}.request-box .request-actions{flex-direction:column!important}.request-box .request-actions .btn{width:100%!important}}
+
+
+/* Carteira: saldo convertido visível e atualizado */
+.wallet-balance-card{padding:24px}
+.wallet-balance-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.wallet-cash{padding-left:20px;border-left:1px solid #ffffff25}
+.wallet-cash .balance-number{font-size:clamp(25px,4vw,34px);color:#a5f0d6;overflow-wrap:anywhere}
+.wallet-cash p{margin:3px 0 0;color:#c4dedb;font-size:11px}
+.wallet-help{margin:16px 0 0!important;padding-top:14px;border-top:1px solid #ffffff18!important;color:#d0e0f0!important}
+@media(max-width:480px){.wallet-balance-card{padding:19px}.wallet-balance-grid{grid-template-columns:1fr;gap:15px}.wallet-cash{padding:14px 0 0;border-left:0;border-top:1px solid #ffffff25}.wallet-cash .balance-number{font-size:30px}}
+
+</style>
+
+<style id="task-confirm-timer-style">
+.task-confirm-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 10px;padding:12px 15px;border:1px solid rgba(120,148,255,.14);border-radius:14px;background:linear-gradient(110deg,#14243b,#192d49);color:#cbd7ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.task-confirm-timer .timer-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#aebfda;letter-spacing:.02em}
+.task-confirm-timer .timer-label:before{content:"";width:7px;height:7px;border-radius:50%;background:#67d9d0;box-shadow:0 0 0 4px rgba(103,217,208,.10)}
+.task-confirm-timer strong{margin-left:auto;font:800 20px Manrope,sans-serif;font-variant-numeric:tabular-nums;color:#d9f4f4;letter-spacing:1px;white-space:nowrap}
+.task-confirm-timer .timer-hint{display:none}
+.request-actions button{border-radius:15px;min-height:48px;transition:transform .18s,filter .18s,box-shadow .18s}
+.request-actions button:active{transform:scale(.97)}
+.request-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:420px){.task-confirm-timer{gap:8px;padding:11px 13px}.task-confirm-timer .timer-label{font-size:10px}.task-confirm-timer strong{font-size:19px}}
+</style>
+
+<style id="withdraw-history-notification-style">
+.withdraw-history-list{display:grid;gap:10px;margin-top:14px}
+.withdrawal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid rgba(185,205,255,.10);border-radius:15px;background:linear-gradient(145deg,#14243d,#101c30)}
+.withdrawal-main{display:flex;align-items:center;gap:11px;min-width:0}
+.withdrawal-symbol{width:39px;height:39px;flex:0 0 39px;border-radius:13px;display:grid;place-items:center;background:#8298ff18;color:#b9c8ff;font-size:17px;font-weight:800}
+.withdrawal-info{min-width:0}
+.withdrawal-value{display:block;color:#f2f6ff;font:800 15px Manrope,sans-serif}
+.withdrawal-date{display:block;margin-top:4px;color:#8495b1;font-size:10px}
+.withdrawal-status{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:7px 10px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.withdrawal-status.pending{background:rgba(242,203,122,.12);color:#f2cb7a;border:1px solid rgba(242,203,122,.16)}
+.withdrawal-status.approved{background:rgba(114,224,189,.12);color:#83e6c4;border:1px solid rgba(114,224,189,.18)}
+.withdrawal-status.rejected{background:rgba(255,120,139,.12);color:#ff9eaa;border:1px solid rgba(255,120,139,.18)}
+.withdrawal-reason{margin:9px 0 0 50px;padding:9px 11px;border-radius:10px;background:#0b1729;color:#aebbd1;font-size:11px;line-height:1.5}
+.icon-btn.has-notifications{color:#ff788b;border-color:rgba(255,120,139,.48);background:linear-gradient(145deg,#382333,#211c32);box-shadow:0 0 0 3px rgba(255,120,139,.08)}
+.icon-btn.has-notifications .dot{display:block!important;background:#ff536d;box-shadow:0 0 0 4px rgba(255,83,109,.18);animation:notificationPulse 1.8s ease-in-out infinite}
+@keyframes notificationPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,83,109,.14)}50%{box-shadow:0 0 0 6px rgba(255,83,109,.04)}}
+@media(max-width:420px){.withdrawal-item{padding:11px}.withdrawal-symbol{width:35px;height:35px;flex-basis:35px}.withdrawal-value{font-size:14px}.withdrawal-status{padding:6px 8px;font-size:9px}}
+</style>
+
+
+
+<style id="telegram-invite-style">
+.telegram-backdrop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(2,7,18,.78);backdrop-filter:blur(9px)}
+.telegram-modal{position:relative;width:min(100%,390px);overflow:hidden;padding:28px 24px 24px;border:1px solid rgba(125,170,255,.22);border-radius:25px;background:linear-gradient(150deg,#172b49 0%,#101d33 72%);box-shadow:0 24px 80px rgba(0,0,0,.48);text-align:center;animation:telegramPop .25s ease}
+.telegram-modal:before{content:"";position:absolute;width:210px;height:210px;top:-130px;right:-80px;border-radius:50%;background:#36aeea;filter:blur(75px);opacity:.22;pointer-events:none}
+@keyframes telegramPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.telegram-close{position:absolute;z-index:2;top:12px;right:12px;width:34px;height:34px;border:1px solid rgba(255,255,255,.10);border-radius:11px;background:rgba(255,255,255,.06);color:#c7d4e8;font-size:22px;line-height:1;display:grid;place-items:center}
+.telegram-icon{position:relative;display:grid;place-items:center;width:62px;height:62px;margin:2px auto 17px;border-radius:20px;background:linear-gradient(145deg,#39b9ef,#168bd0);color:white;box-shadow:0 12px 28px rgba(25,157,220,.28)}
+.telegram-icon svg{width:31px;height:31px;fill:currentColor;stroke:none}
+.telegram-modal h3{position:relative;margin:0 0 9px;font:800 21px/1.25 Manrope,sans-serif;color:#f4f7ff;letter-spacing:-.45px}
+.telegram-modal p{position:relative;margin:0 auto 21px;max-width:290px;color:#aebdd3;font-size:13px;line-height:1.6}
+.telegram-join{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:49px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(105deg,#55b9ef,#36d0dc);color:#062039;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 9px 24px rgba(47,174,218,.2)}
+.telegram-caption{display:block;margin-top:13px;color:#7185a4;font-size:10px}
+</style>
+
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+
+<section id="auth" class="auth-screen">
+ <div class="auth-card">
+  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.7 9.3 21.2 12l-6.5 2.7-2.7 6.5-2.7-6.5L2.8 12l6.5-2.7L12 2.8Z"/></svg></span>TarefasOn</div>
+  <div class="kicker">Sua rotina, suas conquistas</div>
+  <h1 id="authTitle">Entre na sua conta</h1>
+  <p class="sub" id="authSub">Acesse sua área e acompanhe seus pontos em um só lugar.</p>
+  <form id="loginForm">
+   <div class="field"><label for="loginEmail">Gmail</label><input id="loginEmail" type="email" placeholder="seunome@gmail.com" autocomplete="email" required></div>
+   <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password" required></div>
+   <button class="btn btn-primary btn-block" type="submit">Entrar na plataforma <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <form id="registerForm" class="hidden">
+   <div class="field"><label for="regName">Nome completo</label><input id="regName" placeholder="Como podemos chamar você?" autocomplete="name" required></div>
+   <div class="field"><label for="regCpf">CPF</label><input id="regCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required></div>
+   <div class="field"><label for="regEmail">Gmail</label><input id="regEmail" type="email" placeholder="seunome@gmail.com" autocomplete="email" required></div>
+   <div class="field"><label for="regPassword">Senha</label><input id="regPassword" type="password" minlength="6" placeholder="Crie uma senha (mín. 6 caracteres)" autocomplete="new-password" required></div>
+   <button class="btn btn-primary btn-block" type="submit">Criar minha conta <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <p class="auth-switch"><span id="switchText">Ainda não tem cadastro?</span> <button id="switchAuth" type="button">Criar conta</button></p>
+ </div>
+</section>
+
+<main id="app" class="app hidden">
+ <div class="shell">
+  <header class="topbar">
+   <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2.8 14.7 9.3 21.2 12l-6.5 2.7-2.7 6.5-2.7-6.5L2.8 12l6.5-2.7L12 2.8Z"/></svg></span>TarefasOn</div>
+   <div class="top-actions">
+    <button class="icon-btn" id="notificationsBtn" aria-label="Notificações"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i id="notificationDot" class="dot hidden"></i></button>
+    <div class="user"><span class="avatar" id="avatar">U</span><span class="hello" id="hello">Olá</span></div>
+    <button class="logout" id="logout">Sair</button>
+   </div>
+  </header>
+
+  <section id="homePage" class="page active">
+   <div class="hero">
+    <span class="hero-label"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z"/></svg> Bem-vindo à TarefasOn</span>
+    <h1>Pequenas tarefas.<br>Grandes conquistas.</h1>
+    <p>Complete atividades, acumule pontos e acompanhe sua evolução com praticidade e transparência.</p>
+    <span class="hero-orb"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z"/></svg></span>
+   </div>
+   <div class="stats">
+    <div class="stat"><div class="stat-top">Seus pontos <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><strong id="homePoints">0</strong><small>pontos disponíveis</small></div>
+    <div class="stat"><div class="stat-top">Tarefas aprovadas <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></div><strong id="homeApproved">0</strong><small>atividades concluídas</small></div>
+    <div class="stat"><div class="stat-top">Indicações <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg></span></div><strong id="homeReferrals">0</strong><small>amigos cadastrados</small></div>
+   </div>
+   <div class="section-head"><h2>Acesse rapidamente</h2><span>Escolha uma área</span></div>
+   <div class="quick-grid">
+    <button class="quick" data-go="tasks"><span class="quick-ico"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg></span><span><b>Ver tarefas</b><small>Confira a atividade principal</small></span></button>
+    <button class="quick" data-go="withdraw"><span class="quick-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/></svg></span><span><b>Converter e sacar</b><small>Transforme pontos em saldo</small></span></button>
+    <button class="quick" data-go="invite"><span class="quick-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6m3-3h-6"/></svg></span><span><b>Convidar amigos</b><small>Ganhe pontos com indicações</small></span></button>
+   </div>
+  </section>
+
+  <section id="tasksPage" class="page">
+   <div class="section-head" style="margin-top:4px"><h2>Central de tarefas</h2><span>150 pontos por aprovação</span></div>
+   <article id="mainFeature" class="feature closed">
+    <div class="feature-kicker">Atividade em destaque · tarefa principal</div>
+    <h3>Atividade principal</h3>
+    <p id="taskClockText">Confira os horários disponíveis e fique atento às notificações.</p>
+    <div class="feature-row"><div class="points-reward">+150 pontos</div><button class="btn btn-primary" id="startMain">Iniciar tarefa</button></div>
+    <div id="scheduleChips" class="schedule"></div>
+   </article>
+   <div class="notice" style="margin:14px 0 26px"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.9 1.9 0 0 0-3.4 0Z"/></svg><span>A tarefa pode ser aberta fora do horário. Fique atento às notificações da plataforma. Os horários exibidos são a programação regular.</span></div>
+   <div id="activeRequest" class="panel request-box hidden"></div>
+   <div class="section-head"><h2>Demais tarefas</h2><span>Em breve</span></div>
+   <div class="task-grid">
+    <article class="task-card"><span class="unavailable">Indisponível no momento</span><h3>Tarefa secundária 01</h3><p>Novas atividades serão anunciadas por notificação.</p><button class="btn btn-soft" disabled>Indisponível</button></article>
+    <article class="task-card"><span class="unavailable">Indisponível no momento</span><h3>Tarefa secundária 02</h3><p>Novas atividades serão anunciadas por notificação.</p><button class="btn btn-soft" disabled>Indisponível</button></article>
+   </div>
+  </section>
+
+  <section id="withdrawPage" class="page">
+   <div class="section-head" style="margin-top:4px"><h2>Carteira e saques</h2><span>Resgate de pontos</span></div>
+   <div class="balance-card wallet-balance-card">
+    <div class="wallet-balance-grid">
+     <div><div class="balance-label">Pontos disponíveis</div><div class="balance-number"><span id="walletPoints">0</span> <span style="font-size:15px;font-weight:700">pts</span></div></div>
+     <div class="wallet-cash"><div class="balance-label">Saldo em dinheiro para saque</div><div class="balance-number" id="walletCashBalance">R$ 0,00</div><p>Saldo convertido disponível</p></div>
+    </div>
+    <p class="wallet-help">Converta seus pontos para aumentar o saldo em dinheiro e solicitar um saque.</p>
+   </div>
+   <div class="convert-card"><div><strong>100 pontos = R$ 1,00</strong><small>Você escolhe quando converter seus pontos.</small></div><button class="btn btn-primary" id="convertBtn">Converter pontos</button></div>
+   <div class="panel">
+    <h3>Solicitar saque</h3><p class="muted">O valor mínimo para solicitar é de R$ 3,00. Primeiro converta os pontos; depois informe os dados do titular.</p>
+    <form id="withdrawForm" class="compact-form">
+     <div class="field"><label for="withdrawValue">Valor do saque (R$)</label><input id="withdrawValue" type="number" min="3" step="0.01" placeholder="Mínimo: 3,00" required></div>
+     <div class="two">
+      <div class="field"><label for="withdrawName">Nome completo</label><input id="withdrawName" placeholder="Nome do titular" required></div>
+      <div class="field"><label for="withdrawCpf">CPF</label><input id="withdrawCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required></div>
+     </div>
+     <div class="field"><label for="withdrawPix">Chave Pix</label><input id="withdrawPix" placeholder="Informe sua chave Pix" required></div>
+     <button class="btn btn-primary btn-block" type="submit">Registrar solicitação <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <p class="footnote">Demonstração visual: o formulário não envia dinheiro nem realiza transferências. A integração de pagamentos deverá ser feita em um backend seguro.</p>
+   </div>
+   <div class="panel" style="margin-top:14px"><h3>Histórico de saques</h3><div id="withdrawHistory" class="withdraw-history-list"><p class="muted">Nenhuma solicitação registrada.</p></div></div>
+  </section>
+
+  <section id="invitePage" class="page">
+   <div class="invite-hero">
+    <h1>Convide amigos.<br>Acumule mais pontos.</h1>
+    <p>Compartilhe seu link exclusivo. Quando seus amigos concluírem tarefas principais aprovadas, você recebe pontos automaticamente no sistema.</p>
+    <div class="invite-link"><input id="inviteLink" readonly aria-label="Seu link de convite"><button id="copyInvite">Copiar link</button></div>
+   </div>
+   <div class="reward-grid">
+    <div class="reward-card"><strong>200 pts</strong><span>Bônus quando seu indicado tiver 2 tarefas principais aprovadas.</span></div>
+    <div class="reward-card"><strong>75 pts</strong><span>Por cada tarefa principal aprovada do amigo, a partir da terceira.</span></div>
+   </div>
+   <div class="panel"><h3>Seu resumo de convites</h3><div class="summary-row"><span>Indicações cadastradas</span><b id="refCount">0</b></div><div class="summary-row"><span>Pontos recebidos por convites</span><b id="refPoints">0 pts</b></div><div class="summary-row"><span>Indicações com 2 tarefas aprovadas</span><b id="refQualified">0</b></div><p class="muted">As recompensas são contabilizadas após a aprovação das tarefas. Recursos reais exigem validação antifraude e backend compartilhado.</p></div>
+  </section>
+
+  <section id="supportPage" class="page">
+   <div class="section-head" style="margin-top:4px"><h2>Suporte</h2><span>Fale com nossa equipe</span></div>
+   <div class="support-layout">
+    <div class="panel">
+     <div class="support-symbol" style="width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#8298ff30,#53d3df22);color:#a9c4ff;margin-bottom:17px"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3v-7H4Zm16 0h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-3v-7h2ZM12 21h2"/></svg></div>
+     <h3>Como podemos ajudar?</h3><p class="muted">Envie seu Gmail e conte sua dúvida ou problema técnico. Nossa equipe poderá orientar você.</p>
+     <form id="supportForm">
+      <div class="field"><label for="supportEmail">Seu Gmail</label><input id="supportEmail" type="email" placeholder="seunome@gmail.com" autocomplete="email" required></div>
+      <div class="field"><label for="supportMessage">Sua dúvida ou suporte técnico</label><textarea id="supportMessage" placeholder="Descreva como podemos ajudar..." required></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit">Enviar <svg viewBox="0 0 24 24" style="margin-left:7px;vertical-align:middle"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+     </form><p id="supportFeedback" class="muted"></p>
+    </div>
+   </div>
+  </section>
+
+  <section id="notificationsPage" class="page">
+   <div class="section-head" style="margin-top:4px"><h2>Notificações</h2><span>Atualizações da plataforma</span></div>
+   <div id="notificationList" class="notification-list"><p class="muted">Nenhuma notificação no momento.</p></div>
+  </section>
+ </div>
+</main>
+
+<nav id="nav" class="nav hidden" aria-label="Navegação principal">
+ <button class="active" data-page="home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>Início</button>
+ <button data-page="tasks"><svg viewBox="0 0 24 24"><path d="m4 6 2 2 4-4M12 7h8M4 14l2 2 4-4m2 5h8"/></svg>Tarefas</button>
+ <button data-page="withdraw"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h4"/></svg>Saque</button>
+ <button data-page="invite"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6m3-3h-6"/></svg>Convite</button>
+ <button data-page="support"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3v-7H4Zm16 0h1a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-3v-7h2Z"/></svg>Suporte</button>
+</nav>
+
+<div id="telegramInvite" class="telegram-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="telegramInviteTitle">
+ <div class="telegram-modal">
+  <button type="button" id="closeTelegramInvite" class="telegram-close" aria-label="Fechar anúncio">×</button>
+  <div class="telegram-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 4.4 18.5 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.6 1.1 12c-1.1-.3-1.1-1.1.2-1.6L20.4 3c.9-.3 1.7.2 1.3 1.4Z"/></svg></div>
+  <h3 id="telegramInviteTitle">Entrem em nosso grupo de discussão</h3>
+  <p>Participe do nosso grupo no Telegram para acompanhar novidades, avisos e conversar com a comunidade TarefasOn.</p>
+  <a class="telegram-join" href="https://t.me/tarefasonn" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
+  <small class="telegram-caption">Você pode fechar este aviso. Ele só aparecerá novamente após 24 horas.</small>
+ </div>
+</div>
+
+<div id="convertModal" class="modal-backdrop hidden">
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="convertTitle">
+  <h3 id="convertTitle">Converter pontos</h3>
+  <p>Escolha quantos pontos deseja converter. A cada 100 pontos, o saldo demonstrativo aumenta R$ 1,00.</p>
+  <div class="field"><label for="convertAmount">Quantidade de pontos</label><input id="convertAmount" type="number" min="100" step="100" placeholder="Ex.: 300"></div>
+  <div class="summary-row"><span>Valor que será convertido</span><b id="convertPreview">R$ 0,00</b></div>
+  <div class="modal-actions"><button class="btn btn-quiet" id="cancelConvert">Cancelar</button><button class="btn btn-primary" id="confirmConvert">Converter</button></div>
+ </div>
+</div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,setDoc,getDoc,collection,addDoc,query,where,getDocs,onSnapshot,serverTimestamp,updateDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const firebaseConfig={apiKey:"AIzaSyCeLpP3JGcceeuZqcQSQGbjfypJ2WOG1lg",authDomain:"tarefason-7fef4.firebaseapp.com",projectId:"tarefason-7fef4",storageBucket:"tarefason-7fef4.firebasestorage.app",messagingSenderId:"1074323921440",appId:"1:1074323921440:web:e2c9b3ceea0da97776fa45"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);let user=null,userData=null,settingsUnsub=null,requestUnsub=null,withdrawUnsub=null,notificationsUnsub=null,registrationInProgress=false;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2800)}
+const TELEGRAM_COOLDOWN=24*60*60*1000;
+function showTelegramInvite(uid){
+ const key='tarefason_telegram_dismissed_'+uid;
+ let last=0;
+ try{last=Number(localStorage.getItem(key)||0)}catch(e){}
+ if(Date.now()-last<TELEGRAM_COOLDOWN)return;
+ window.setTimeout(()=>{if(user?.uid===uid&&$('app')&&!$('app').classList.contains('hidden'))$('telegramInvite').classList.remove('hidden')},450);
+}
+function closeTelegramInvite(){
+ if(user?.uid){try{localStorage.setItem('tarefason_telegram_dismissed_'+user.uid,String(Date.now()))}catch(e){}}
+ $('telegramInvite').classList.add('hidden');
+}
+$('closeTelegramInvite').onclick=closeTelegramInvite;
+$('telegramInvite').addEventListener('click',e=>{if(e.target===$('telegramInvite'))closeTelegramInvite()});
+
+function err(e){let msg=e?.message||'Não foi possível concluir.';msg=msg.replace(/^Firebase:\s*/,'');toast(msg)}
+function switchAuth(reg){$('loginForm').classList.toggle('hidden',reg);$('registerForm').classList.toggle('hidden',!reg);$('switchText').textContent=reg?'Já possui cadastro?':'Ainda não tem cadastro?';$('switchAuth').textContent=reg?'Fazer login':'Criar conta'}
+$('switchAuth').onclick=()=>switchAuth($('registerForm').classList.contains('hidden'));
+ function formatCpfInput(input){if(!input)return;const digits=input.value.replace(/\D/g,'').slice(0,11);input.value=digits.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
+ ['regCpf','withdrawCpf'].forEach(id=>{const field=$(id);field.addEventListener('input',()=>formatCpfInput(field));field.addEventListener('blur',()=>formatCpfInput(field))});
+$('registerForm').onsubmit=async e=>{e.preventDefault();registrationInProgress=true;try{const email=$('regEmail').value.trim().toLowerCase(),name=$('regName').value.trim(),cpf=$('regCpf').value.replace(/\D/g,'');if(!email.endsWith('@gmail.com'))throw Error('Use um endereço Gmail válido.');if(name.length<3)throw Error('Informe seu nome completo.');if(cpf.length!==11)throw Error('Informe um CPF com 11 números.');const cred=await createUserWithEmailAndPassword(auth,email,$('regPassword').value);const ref=new URLSearchParams(location.search).get('ref')||'';await setDoc(doc(db,'users',cred.user.uid),{uid:cred.user.uid,email,name,cpf,points:0,balance:0,approvedTasks:0,referralCode:cred.user.uid.slice(0,8).toUpperCase(),referredBy:ref,createdAt:serverTimestamp()});registrationInProgress=false;await loadUser(cred.user);toast('Conta criada com sucesso!');$('registerForm').reset()}catch(e){registrationInProgress=false;err(e);if(auth.currentUser){await signOut(auth).catch(()=>{})}}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('loginEmail').value.trim().toLowerCase(),$('loginPassword').value)}catch(e){err(e)}};
+$('logout').onclick=()=>signOut(auth);$('notificationsBtn').onclick=()=>go('notifications');
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));const target=$(p+'Page');if(!target)return;target.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});if(p==='withdraw')loadWithdrawals();if(p==='support')loadSupport();if(p==='notifications')loadNotices()}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+async function loadUser(u=user){if(!u)return;const snap=await getDoc(doc(db,'users',u.uid));if(!snap.exists())throw Error('Seu perfil não foi encontrado. Procure o suporte antes de criar outra conta.');userData=snap.data();$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('hello').textContent=(userData.name||u.email||'Usuário').split(' ')[0];$('avatar').textContent=(userData.name||'U').trim().charAt(0).toUpperCase();$('supportEmail').value=u.email||userData.email||'';refreshUser();listenSettings();loadTaskRequest();loadInvite();loadWithdrawals();loadSupport();loadNotices();showTelegramInvite(u.uid)}
+function refreshUser(){$('homePoints').textContent=Number(userData.points||0).toLocaleString('pt-BR');$('walletPoints').textContent=Number(userData.points||0).toLocaleString('pt-BR');$('walletCashBalance').textContent=Number(userData.balance||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});$('homeApproved').textContent=Number(userData.approvedTasks||0)}
+function listenSettings(){settingsUnsub?.();settingsUnsub=onSnapshot(doc(db,'settings','platform'),s=>renderTask(s.exists()?s.data():{}),err)}
+function renderTask(cfg={}){const now=new Date(),day=now.getDay(),m=now.getHours()*60+now.getMinutes(),windows=day>=1&&day<=5?[[900,940],[1140,1190]]:[[720,780],[1260,1320]],inside=windows.some(([a,b])=>m>=a&&m<b),forced=cfg.forceTaskOpenUntil?.toMillis?.()>Date.now(),open=inside||forced;$('mainFeature').classList.toggle('closed',!open);$('taskClockText').textContent=open?'A tarefa está aberta. Inicie e aguarde as instruções no próprio site.':'Tarefa fechada neste momento. Fique atento às notificações.';$('startMain').disabled=!open;$('startMain').textContent=open?'Iniciar tarefa':'Fora do horário';$('scheduleChips').innerHTML=windows.map(([a,b])=>`<span class="chip">${String(Math.floor(a/60)).padStart(2,'0')}:${String(a%60).padStart(2,'0')}–${String(Math.floor(b/60)).padStart(2,'0')}:${String(b%60).padStart(2,'0')}</span>`).join('')}
+$('startMain').onclick=async()=>{try{const q=query(collection(db,'activeRequests'),where('uid','==',user.uid),where('status','in',['waiting','instructions','submitted','analysis'])),existing=await getDocs(q);if(!existing.empty)throw Error('Você já possui uma tarefa em andamento.');await addDoc(collection(db,'activeRequests'),{uid:user.uid,email:user.email,name:userData.name,status:'waiting',reference:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});toast('Solicitação enviada. Aguarde as instruções.')}catch(e){err(e)}};
+async function loadTaskRequest(){requestUnsub?.();const q=query(collection(db,'activeRequests'),where('uid','==',user.uid));requestUnsub=onSnapshot(q,s=>{const arr=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)),r=arr[0],box=$('activeRequest');if(!r){box.classList.add('hidden');return}box.classList.remove('hidden');const labels={waiting:'Aguardando instruções',instructions:'Instruções disponíveis',submitted:'Em análise',analysis:'Em análise',approved:'Aprovado',rejected:'Recusado'};const status=r.status||'waiting';const icon=status==='waiting'?'◷':status==='instructions'?'✦':status==='approved'?'✓':status==='rejected'?'!':'↗';
+if(status==='waiting'){box.innerHTML=`<div class="request-head"><div class="request-icon">${icon}</div><div><h3 class="request-title">Aguarde, a tarefa está sendo enviada.</h3><p class="request-subtitle">Sua solicitação chegou à equipe. Assim que as instruções estiverem disponíveis, elas aparecerão aqui.</p></div></div><div class="request-wait">Sua solicitação foi recebida. Assim que a equipe enviar as instruções, elas aparecerão aqui.</div><div style="margin-top:8px"><span class="request-pill">${labels[status]}</span></div>`;return}
+if(status==='instructions'){const instructionText=r.instructions||'';const pixCode=r.pixCode||'';const deadline=r.taskDeadlineAt?.toMillis?.()||((r.instructionsSentAt?.toMillis?.()||Date.now())+120000);if(Date.now()>=deadline){updateDoc(doc(db,'activeRequests',r.id),{status:'rejected',reason:'Prazo de 2 minutos para confirmação expirado.',expiredAt:serverTimestamp(),updatedAt:serverTimestamp()}).catch(()=>{});box.innerHTML=`<div class="request-head"><div class="request-icon">!</div><div><h3 class="request-title">Prazo de confirmação expirado</h3><p class="request-subtitle">A tarefa foi marcada como recusada porque não houve confirmação em até 2 minutos.</p></div></div><span class="request-pill rejected">Recusada</span>`;return}box.innerHTML=`<div class="request-head"><div class="request-icon">${icon}</div><div><h3 class="request-title">Tarefa e instruções</h3><p class="request-subtitle">Confira o código demonstrativo e leia as orientações da equipe.</p></div></div><span class="request-pill">${labels[status]}</span><label class="request-label">CÓDIGO PIX DE TESTE — NÃO PAGÁVEL</label><div class="request-code"><textarea id="taskPixCode" readonly aria-label="Código demonstrativo"></textarea><button id="copyPixCode" class="btn btn-soft request-copy" ${pixCode?'':'disabled'}>Copiar código</button></div><label class="request-label">INSTRUÇÃO DA TAREFA</label><div id="taskInstructionText" class="request-instruction"></div><p class="request-demo-note">Este é um código fictício para testar a interface. Não abra o aplicativo do banco nem autorize pagamentos.</p><div class="task-confirm-timer" role="timer" aria-live="polite"><span class="timer-label">Prazo para confirmar</span><strong id="taskConfirmCountdown">02:00</strong></div><div class="request-actions"><button id="submitTask" class="btn btn-primary">Confirmar conclusão</button></div>`;box.querySelector('#taskPixCode').value=pixCode||'Código de teste ainda não enviado.';box.querySelector('#taskInstructionText').textContent=instructionText||'Nenhuma instrução foi adicionada.';$('copyPixCode').onclick=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(pixCode)}else{const field=$('taskPixCode');field.focus();field.select();if(!document.execCommand('copy'))throw Error('copy indisponível')}toast('Código demonstrativo copiado.')}catch(e){toast('Não foi possível copiar o código.')}};$('submitTask').onclick=async()=>{try{$('submitTask').disabled=true;await updateDoc(doc(db,'activeRequests',r.id),{status:'analysis',submittedAt:serverTimestamp(),updatedAt:serverTimestamp()});toast('Confirmação enviada para análise.')}catch(e){$('submitTask').disabled=false;err(e)}};const updateTaskCountdown=()=>{const left=Math.max(0,deadline-Date.now()),m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);const timer=$('taskConfirmCountdown'),btn=$('submitTask');if(timer)timer.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(left<=0){if(btn)btn.disabled=true;updateDoc(doc(db,'activeRequests',r.id),{status:'rejected',reason:'Prazo de 2 minutos para confirmação expirado.',expiredAt:serverTimestamp(),updatedAt:serverTimestamp()}).catch(()=>{});return false}return true};updateTaskCountdown();if(window.taskConfirmInterval)clearInterval(window.taskConfirmInterval);window.taskConfirmInterval=setInterval(()=>{if(!updateTaskCountdown())clearInterval(window.taskConfirmInterval)},1000);return}
+if(status==='submitted'||status==='analysis'){box.innerHTML=`<div class="request-head"><div class="request-icon">↗</div><div><h3 class="request-title">Confirmação recebida</h3><p class="request-subtitle">Sua tarefa foi enviada. A equipe está verificando as informações.</p></div></div><div class="request-result"><span class="request-pill analysis">Em análise</span><p style="margin:10px 0 0">A área de instruções foi fechada após sua confirmação. Aguarde o resultado nesta página.</p></div>`;return}
+if(status==='approved'||status==='rejected'){box.innerHTML=`<div class="request-head"><div class="request-icon">${icon}</div><div><h3 class="request-title">Tarefa ${status==='approved'?'aprovada':'recusada'}</h3><p class="request-subtitle">${status==='approved'?'Sua tarefa foi aprovada pela equipe.':'A equipe concluiu a análise da sua tarefa.'}</p></div></div><div class="request-result"><span class="request-pill ${status}">${labels[status]}</span>${status==='rejected'&&r.reason?`<p style="margin:10px 0 0">Motivo: ${String(r.reason).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p>`:''}</div>`;return}
+box.innerHTML=`<div class="request-head"><div class="request-icon">${icon}</div><div><h3 class="request-title">Acompanhamento da tarefa</h3><p class="request-subtitle">Status: ${labels[status]||'Em andamento'}</p></div></div>`;
+},err)};
+$('convertBtn').onclick=()=>{$('convertAmount').value='';$('convertPreview').textContent='R$ 0,00';$('convertModal').classList.remove('hidden')};
+$('cancelConvert').onclick=()=> $('convertModal').classList.add('hidden');
+$('convertAmount').oninput=()=>{const pts=Math.max(0,Math.floor(Number($('convertAmount').value)||0));$('convertPreview').textContent=(Math.floor(pts/100)).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+$('confirmConvert').onclick=async()=>{try{const pts=Math.floor(Number($('convertAmount').value)||0);if(pts<100||pts%100)throw Error('Use múltiplos de 100 pontos.');await runTransaction(db,async tx=>{const r=doc(db,'users',user.uid),s=await tx.get(r);if(!s.exists())throw Error('Perfil não encontrado.');const d=s.data(),balance=Number(d.balance||0),points=Number(d.points||0);if(points<pts)throw Error('Pontos insuficientes.');tx.update(r,{points:points-pts,balance:balance+pts/100})});const snap=await getDoc(doc(db,'users',user.uid));userData=snap.data();refreshUser();$('convertModal').classList.add('hidden');$('convertAmount').value='';toast('Conversão realizada.')}catch(e){err(e)}};
+$('withdrawForm').onsubmit=async e=>{e.preventDefault();try{const value=Math.round(Number($('withdrawValue').value)*100)/100,name=$('withdrawName').value.trim(),cpf=$('withdrawCpf').value.replace(/\D/g,''),pix=$('withdrawPix').value.trim();if(value<3||!name||cpf.length!==11||!pix)throw Error('Confira valor mínimo de R$ 3,00, nome, CPF e chave Pix.');const withdrawalRef=doc(collection(db,'withdrawals'));await runTransaction(db,async tx=>{const userRef=doc(db,'users',user.uid),snap=await tx.get(userRef);if(!snap.exists())throw Error('Perfil não encontrado.');const balance=Number(snap.data().balance||0);if(balance<value)throw Error('Saldo convertido insuficiente.');tx.update(userRef,{balance:balance-value,lastWithdrawalId:withdrawalRef.id});tx.set(withdrawalRef,{uid:user.uid,email:user.email,name,cpf,pix,value,status:'pending',createdAt:serverTimestamp()})});$('withdrawValue').value='';toast('Saque solicitado.');await loadWithdrawals();const snap=await getDoc(doc(db,'users',user.uid));userData=snap.data();refreshUser()}catch(e){err(e)}};
+function loadWithdrawals(){withdrawUnsub?.();const q=query(collection(db,'withdrawals'),where('uid','==',user.uid));withdrawUnsub=onSnapshot(q,s=>{const rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));const labels={pending:'Em análise',analysis:'Em análise',approved:'Aprovado',rejected:'Recusado'};const escapeHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));$('withdrawHistory').innerHTML=!rows.length?'<p class="muted">Nenhuma solicitação registrada.</p>':rows.map(x=>{const status=['approved','rejected'].includes(x.status)?x.status:'pending',date=x.createdAt?.toDate?.()?.toLocaleDateString('pt-BR')||'Solicitação registrada',symbol=status==='approved'?'✓':status==='rejected'?'×':'◷';return `<article class="withdrawal-item"><div class="withdrawal-main"><span class="withdrawal-symbol">${symbol}</span><div class="withdrawal-info"><strong class="withdrawal-value">${Number(x.value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</strong><small class="withdrawal-date">${date}</small></div></div><span class="withdrawal-status ${status}">${status==='approved'?'✓ ':status==='rejected'?'× ':'◷ '}${labels[status]}</span></article>${x.reason?`<p class="withdrawal-reason">Motivo: ${escapeHtml(x.reason)}</p>`:''}`}).join('')},err)}
+async function loadInvite(){try{const code=userData.referralCode||user.uid.slice(0,8);$('inviteLink').value=location.href.split('?')[0]+'?ref='+encodeURIComponent(code);const s=await getDocs(query(collection(db,'users'),where('referredBy','==',code)));$('homeReferrals').textContent=s.size;$('refCount').textContent=s.size;$('refPoints').textContent=Number(userData.referralPoints||0)+' pts';$('refQualified').textContent=Number(userData.qualifiedReferrals||0)}catch(e){err(e)}}
+$('copyInvite').onclick=()=>navigator.clipboard?.writeText($('inviteLink').value).then(()=>toast('Link copiado.')).catch(()=>toast('Não foi possível copiar.'));
+$('supportForm').onsubmit=async e=>{e.preventDefault();try{const message=$('supportMessage').value.trim();if(!message)throw Error('Escreva sua dúvida.');await addDoc(collection(db,'support'),{uid:user.uid,email:user.email,message,status:'open',createdAt:serverTimestamp()});$('supportMessage').value='';toast('Mensagem enviada ao suporte.');await loadSupport()}catch(e){err(e)}};
+async function loadSupport(){try{const s=await getDocs(query(collection(db,'support'),where('uid','==',user.uid)));$('supportFeedback').textContent=s.empty?'Nenhuma mensagem enviada.':`${s.size} mensagem(ns) enviada(s) ao suporte.`}catch(e){err(e)}}
+async function loadNotices(){try{notificationsUnsub?.();const seenKey='tarefason_seen_notifications_'+user.uid;notificationsUnsub=onSnapshot(collection(db,'notifications'),s=>{const seen=new Set(JSON.parse(localStorage.getItem(seenKey)||'[]'));const docs=s.docs;const unseen=docs.filter(d=>!seen.has(d.id));const bell=$('notificationsBtn'),dot=$('notificationDot');if($('notificationsPage').classList.contains('active')){docs.forEach(d=>seen.add(d.id));localStorage.setItem(seenKey,JSON.stringify([...seen]));bell.classList.remove('has-notifications');dot.classList.add('hidden')}else{bell.classList.toggle('has-notifications',unseen.length>0);dot.classList.toggle('hidden',unseen.length===0)}$('notificationList').innerHTML=!docs.length?'<p class="muted">Nenhuma notificação no momento.</p>':docs.map(d=>{const data=d.data(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return `<article class="notification"><b>${esc(data.title||'Aviso')}</b><p>${esc(data.body||'')}</p><small>Atualização da plataforma</small></article>`}).join('')},err)}catch(e){err(e)}}
+onAuthStateChanged(auth,async u=>{user=u;if(!u){settingsUnsub?.();requestUnsub?.();withdrawUnsub?.();notificationsUnsub?.();$('notificationsBtn').classList.remove('has-notifications');$('notificationDot').classList.add('hidden');$('telegramInvite').classList.add('hidden');$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('nav').classList.add('hidden');return}if(registrationInProgress)return;try{await loadUser(u)}catch(e){err(e)}});
+
+</script></body></html>
+</body>
+</html>
